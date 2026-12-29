@@ -4,22 +4,30 @@ on:
   workflow_dispatch:
     inputs:
       match_id:
-        description: "Match ID (e.g. sync_0_1)"
+        description: "Match ID (e.g. m_1798231894060)"
         required: true
+        type: string
       winning_side:
         description: "Winning team/side exact name"
         required: true
+        type: string
 
 jobs:
   settle:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - run: npm init -y && npm install firebase-admin
-      - name: Run settlement
+
+      - name: Install Firebase Admin SDK
+        run: npm install --no-save firebase-admin
+
+      - name: Run settlement script
         env:
           FIREBASE_DB_URL: ${{ secrets.FIREBASE_DB_URL }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
