@@ -1,0 +1,28 @@
+name: WinAdda Match Settlement
+
+on:
+  workflow_dispatch:
+    inputs:
+      match_id:
+        description: "Match ID (e.g. sync_0_1)"
+        required: true
+      winning_side:
+        description: "Winning team/side exact name"
+        required: true
+
+jobs:
+  settle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm init -y && npm install firebase-admin
+      - name: Run settlement
+        env:
+          FIREBASE_DB_URL: ${{ secrets.FIREBASE_DB_URL }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          MATCH_ID: ${{ github.event.inputs.match_id }}
+          WINNING_SIDE: ${{ github.event.inputs.winning_side }}
+        run: node scripts/settle-matches.js
