@@ -62,21 +62,14 @@ function rtdbRequest(path, method = "GET", payload = null) {
   });
 }
 
-async function syncMarkets() {
-  const markets = (await rtdbRequest("markets", "GET")) || {};
-  const ids = Object.keys(markets);
-  console.log(`Synced markets check OK: ${ids.length} markets found.`);
-
-  // Yahan live cricket feed se matches aayein toh PATCH se update karein:
-  // await rtdbRequest(`markets/${matchId}`, "PATCH", {
-  //   status: "live",
-  //   updatedAt: new Date().toISOString(),
-  // });
+async function clearMarkets() {
+  await rtdbRequest("markets", "DELETE");
+  console.log("Deleted all previous markets from RTDB.");
 }
 
-syncMarkets()
+clearMarkets()
   .then(() => process.exit(0))
   .catch((err) => {
-    console.error("Sync failed:", err.message || err);
+    console.error("Delete failed:", err.message || err);
     process.exit(1);
   });
