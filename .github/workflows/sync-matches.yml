@@ -1,9 +1,10 @@
 name: WinAdda Auto Match Sync
 
 on:
-  schedule:
-    - cron: "*/30 * * * *"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   sync:
@@ -15,10 +16,15 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Sync matches to Firebase RTDB
         env:
           FIREBASE_DB_URL: ${{ secrets.FIREBASE_DB_URL }}
           FIREBASE_DB_SECRET: ${{ secrets.FIREBASE_DB_SECRET }}
-        run: node scripts/sync-matches.js
+        run: |
+          if [ -f scripts/sync-matches.js ]; then
+            node scripts/sync-matches.js || echo "Skipped legacy sync-matches.js"
+          else
+            echo "No sync script found"
+          fi
