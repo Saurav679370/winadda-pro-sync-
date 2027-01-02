@@ -3,603 +3,204 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WinAdda Pro</title>
+  <title>WinAdda Pro — Live Markets</title>
   <style>
-    :root {
-      --bg: #0c1d2b;
-      --surface: #13283a;
-      --surface-2: #183248;
-      --cyan: #0be6f5;
-      --teal: #0b8f98;
-      --green: #128024;
-      --orange: #e66a17;
-      --yellow: #f4d000;
-      --text: #eef6fb;
-      --muted: #93b0c4;
-      --back-pill: #c6b1c5;
-      --lay-pill: #9eb3cc;
-      --border: rgba(255, 255, 255, 0.08);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
-    html { font-size: 13px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-size: 12px;
-      line-height: 1.25;
-      padding-bottom: 66px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0c121d;
+      color: #f4f7fb;
+      padding: 16px;
     }
-
-    /* Top Header */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 20;
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      padding: 7px 10px;
-      background: #0a1824;
-      border-bottom: 1px solid var(--border);
-    }
-    .brand {
-      display: flex;
       align-items: center;
-      gap: 6px;
-      font-weight: 900;
-      font-size: 16px;
-      letter-spacing: 0.4px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #223047;
     }
-    .brand span { color: var(--cyan); font-style: italic; }
-    .menu-btn {
-      width: 26px;
-      height: 26px;
-      border-radius: 50%;
-      background: #fff;
-      color: #0a1824;
-      border: 0;
-      font-weight: 800;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .wallet-box {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 10px;
-      text-align: right;
-    }
-    .badge-d {
-      background: #0d7a24;
-      color: #fff;
-      font-weight: 700;
-      padding: 4px 6px;
-      border-radius: 5px;
-      font-size: 10px;
-    }
-    .bal-val { color: var(--cyan); font-weight: 700; }
-
-    /* Layout */
-    .container {
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .page { display: none; }
-    .page.active {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .sec-title {
-      font-size: 11px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      text-transform: uppercase;
-      margin-top: 2px;
-    }
-
-    /* Home */
-    .action-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    .btn-deposit {
-      background: var(--green);
-      color: #fff;
-      border: 0;
-      border-radius: 6px;
-      padding: 8px;
-      font-weight: 800;
+    .brand { font-size: 18px; font-weight: 700; letter-spacing: 0.4px; }
+    .status-pill {
       font-size: 12px;
-      cursor: pointer;
-    }
-    .btn-withdraw {
-      background: var(--orange);
-      color: #fff;
-      border: 0;
-      border-radius: 6px;
-      padding: 8px;
-      font-weight: 800;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .promo-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    .promo-card {
-      background: linear-gradient(135deg, #17354d, #0d2030);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 9px;
-      min-height: 98px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .promo-card h3 { font-size: 12px; line-height: 1.25; }
-    .promo-card small { color: var(--muted); font-size: 10px; }
-    .promo-btn {
-      align-self: center;
-      background: #fff;
-      color: #0c1d2b;
-      border: 0;
-      border-radius: 999px;
       padding: 4px 10px;
-      font-weight: 700;
-      font-size: 10px;
-      cursor: pointer;
-    }
-
-    .bonus-strip {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: var(--teal);
-      border-radius: 7px;
-      padding: 8px 10px;
-      font-weight: 700;
-      font-size: 11px;
-    }
-    .claim-btn {
-      background: var(--yellow);
-      color: #111;
-      border: 0;
-      border-radius: 5px;
-      padding: 5px 10px;
-      font-weight: 800;
-      font-size: 10.5px;
-      cursor: pointer;
-    }
-
-    .h-scroll {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
-    }
-
-    /* Match Cards */
-    .match-card {
-      min-width: 268px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .match-list-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .match-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 11px;
-    }
-    .live-pill {
-      background: #d91e36;
-      color: #fff;
-      font-size: 9px;
-      font-weight: 800;
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
-    .odds-row {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 4px;
-    }
-    .odd-btn {
-      border: 0;
-      border-radius: 8px;
-      padding: 5px 2px;
-      font-weight: 800;
-      font-size: 10px;
-      color: #0c1d2b;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    .odd-back { background: var(--back-pill); }
-    .odd-lay { background: var(--lay-pill); }
-
-    /* Filters / Casino */
-    .filter-bar {
-      display: flex;
-      gap: 6px;
-      overflow-x: auto;
-    }
-    .chip {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid rgba(255, 255, 255, 0.3);
       border-radius: 999px;
-      padding: 5px 10px;
-      font-size: 10.5px;
-      font-weight: 700;
-      white-space: nowrap;
-      cursor: pointer;
+      background: #133829;
+      color: #5eead4;
+      border: 1px solid #1f6b52;
     }
-    .chip.active {
-      background: var(--cyan);
-      color: #081824;
-      border-color: var(--cyan);
-    }
-
-    .search-box { display: flex; gap: 6px; align-items: center; }
-    .search-input {
-      flex: 1;
-      background: var(--surface);
-      border: 1px solid var(--cyan);
-      color: var(--text);
-      border-radius: 999px;
-      padding: 7px 12px;
-      font-size: 11.5px;
-      outline: none;
-    }
-    .cat-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-    }
-    .cat-tile {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 7px;
-      padding: 7px 4px;
-      text-align: center;
-      font-size: 10px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .cat-tile.active {
-      border-color: var(--cyan);
-      color: var(--cyan);
-    }
-    .game-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 6px;
-    }
-    .game-card {
-      background: linear-gradient(145deg, #1d4261, #0d2133);
-      border-radius: 8px;
-      padding: 10px 8px;
-      min-height: 76px;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-end;
-      border: 1px solid var(--border);
-      font-weight: 800;
-      font-size: 11px;
-      cursor: pointer;
-    }
-
-    /* Preferences */
-    .bal-banner {
-      background: var(--cyan);
-      color: #081824;
-      border-radius: 7px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      font-weight: 800;
-      font-size: 12px;
-    }
-    .stat-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    .stat-box {
-      background: var(--cyan);
-      color: #081824;
-      border-radius: 7px;
-      padding: 9px;
-      text-align: center;
-    }
-    .stat-box strong { display: block; font-size: 14px; }
-    .stat-box small { font-size: 10px; }
-    .menu-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-    }
-    .menu-item {
-      background: #f4f7fa;
-      color: #0c1d2b;
-      border: 0;
-      border-radius: 7px;
-      padding: 10px;
-      text-align: left;
-      font-weight: 700;
-      font-size: 11.5px;
-      cursor: pointer;
-    }
-    .logout-btn {
-      width: 100%;
-      background: var(--teal);
-      color: #fff;
-      border: 0;
-      border-radius: 7px;
-      padding: 10px;
-      font-weight: 800;
+    .section-title {
       font-size: 13px;
-      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #9fb0c7;
+      margin-bottom: 10px;
     }
-
-    /* Bottom Nav */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      z-index: 30;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      background: #091722;
-      border-top: 1px solid var(--border);
+    .matches-list { display: grid; gap: 12px; }
+    .match-card {
+      background: #151f30;
+      border: 1px solid #273752;
+      border-radius: 12px;
+      padding: 14px;
     }
-    .nav-btn {
-      background: transparent;
-      color: var(--muted);
-      border: 0;
-      padding: 8px 2px;
-      font-size: 9.5px;
-      font-weight: 700;
-      cursor: pointer;
+    .match-header {
       display: flex;
-      flex-direction: column;
+      justify-content: space-between;
       align-items: center;
-      gap: 2px;
+      gap: 8px;
+      margin-bottom: 10px;
     }
-    .nav-btn.active {
-      background: var(--teal);
-      color: #fff;
+    .match-title { font-size: 15px; font-weight: 700; }
+    .match-badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #1e3a5f;
+      color: #93c5fd;
+      white-space: nowrap;
+    }
+    .odds-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .team-box {
+      background: #0f1724;
+      border: 1px solid #223149;
+      border-radius: 8px;
+      padding: 10px;
+    }
+    .team-name { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .odds-pair { display: flex; gap: 6px; }
+    .odd {
+      flex: 1;
+      text-align: center;
+      padding: 6px 4px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .back { background: #1d4ed8; color: #eff6ff; }
+    .lay { background: #9d174d; color: #fdf2f8; }
+    .session-bar {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+      display: flex;
+      justify-content: space-between;
+    }
+    .empty-state {
+      background: #151f30;
+      border: 1px dashed #334155;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      color: #94a3b8;
+      font-size: 14px;
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <button class="menu-btn" onclick="demoAction('Menu Drawer')">☰</button>
-      <div>WIN<span>ADDA</span></div>
-    </div>
-    <div class="wallet-box">
-      <div class="badge-d">D</div>
-      <div>
-        <div>Bal:<span class="bal-val" id="hdrBal">508.00</span> Saurav@0007</div>
-        <div>Exp:<span id="hdrExp">500.00</span> Bonus:<span id="hdrBonus">200.00</span></div>
-      </div>
-    </div>
-  </header>
+  <div class="topbar">
+    <div class="brand">WINADDA PRO</div>
+    <div id="syncStatus" class="status-pill">Syncing...</div>
+  </div>
 
-  <main class="container">
-    <!-- HOME -->
-    <section id="page-home" class="page active">
-      <div class="action-row">
-        <button class="btn-deposit" onclick="demoAction('Deposit Request')">DEPOSIT</button>
-        <button class="btn-withdraw" onclick="demoAction('Withdraw Request')">WITHDRAW</button>
-      </div>
-      <div class="promo-grid">
-        <div class="promo-card">
-          <div>
-            <h3>Get 500% Joining Bonus</h3>
-            <small>Instant welcome reward</small>
-          </div>
-          <button class="promo-btn" onclick="demoAction('Deposit Now')">Deposit Now</button>
-        </div>
-        <div class="promo-card">
-          <div>
-            <h3>Join Our Affiliate Program</h3>
-            <small>Earn daily commission</small>
-          </div>
-          <button class="promo-btn" onclick="demoAction('Join Affiliate')">Join Now</button>
-        </div>
-      </div>
-      <div class="bonus-strip">
-        <span>Check your Bonuses</span>
-        <button class="claim-btn" onclick="demoAction('Bonus Claimed')">Claim Now</button>
-      </div>
-      <div class="sec-title">Top Matches</div>
-      <div class="h-scroll" id="topMatches"></div>
-      <div class="sec-title">Fantasy Sports</div>
-      <div class="promo-grid">
-        <div class="promo-card"><h3>MYFANTASY11</h3><small>Create contests</small></div>
-        <div class="promo-card"><h3>ROOSTER KNOCKOUT</h3><small>Fast matches</small></div>
-      </div>
-    </section>
-
-    <!-- IN-PLAY / SPORTSBOOK -->
-    <section id="page-inplay" class="page">
-      <div class="filter-bar" id="sportChips">
-        <button class="chip active" data-sport="All">All</button>
-        <button class="chip" data-sport="Cricket">Cricket</button>
-        <button class="chip" data-sport="Football">Football</button>
-        <button class="chip" data-sport="Tennis">Tennis</button>
-      </div>
-      <div class="sec-title" id="sportHeading">CRICKET</div>
-      <div id="inplayList" style="display:flex;flex-direction:column;gap:6px;"></div>
-    </section>
-
-    <!-- CASINO -->
-    <section id="page-casino" class="page">
-      <div class="search-box">
-        <input id="gameSearch" class="search-input" placeholder="Search games..." oninput="renderGames()" />
-      </div>
-      <div class="filter-bar">
-        <button class="chip active">ALL</button>
-        <button class="chip">RECENT</button>
-        <button class="chip">FANTASY11</button>
-        <button class="chip">MAC88 LIVE</button>
-      </div>
-      <div class="cat-grid" id="casinoCats"></div>
-      <div class="game-grid" id="casinoGames"></div>
-    </section>
-
-    <!-- PREFERENCES -->
-    <section id="page-preferences" class="page">
-      <div class="bal-banner">
-        <span>Available Balance</span>
-        <span id="prefBal">508.74</span>
-      </div>
-      <div class="stat-row">
-        <div class="stat-box"><strong>500.00</strong><small>Exposure Credited</small></div>
-        <div class="stat-box"><strong>200.00</strong><small>Bonus Rewarded</small></div>
-      </div>
-      <div class="sec-title" style="text-align:center;">Reports Menu</div>
-      <div class="menu-grid" id="prefMenu"></div>
-      <button class="logout-btn" onclick="demoAction('Logged out')">Logout</button>
-    </section>
-  </main>
-
-  <nav class="bottom-nav">
-    <button class="nav-btn" data-page="inplay">Sportsbook</button>
-    <button class="nav-btn" data-page="inplay">In-play</button>
-    <button class="nav-btn active" data-page="home">Home</button>
-    <button class="nav-btn" data-page="casino">Casino</button>
-    <button class="nav-btn" data-page="preferences">Preferences</button>
-  </nav>
+  <div class="section-title">Top Matches</div>
+  <div id="matchesList" class="matches-list"></div>
 
   <script>
-    const MATCHES = [
-      { id: "m_1", sport: "Cricket", title: "Sydney Thunder V Perth Scorchers", time: "Today 01:45 PM", live: true, odds: ["1.85", "1.90", "—", "—", "2.05", "2.10"] },
-      { id: "m_2", sport: "Cricket", title: "Vidarbha V Chhattisgarh", time: "02/01/27, 08:30 AM", live: true, odds: ["—", "1.01", "—", "—", "100.00", "—"] },
-      { id: "m_3", sport: "Cricket", title: "Mumbai V Uttar Pradesh", time: "02/01/27, 08:30 AM", live: true, odds: ["—", "1.01", "—", "—", "100.00", "470.00"] },
-      { id: "m_4", sport: "Football", title: "Mumbai City V Mohun Bagan", time: "Today 07:30 PM", live: false, odds: ["2.10", "3.20", "—", "—", "2.16", "3.30"] }
-    ];
+    const DB_URL = "https://winaddapro-default-rtdb.firebaseio.com";
 
-    const CATS = ["Dragon Tiger", "Lightning", "Baccarat", "Live Roulette"];
-    const GAMES = [
-      { name: "DRAGON TIGER", cat: "Dragon Tiger" },
-      { name: "DRAGON TIGER LION", cat: "Dragon Tiger" },
-      { name: "20-20 DTL", cat: "Dragon Tiger" },
-      { name: "LIGHTNING ROULETTE", cat: "Lightning" },
-      { name: "SPEED BACCARAT", cat: "Baccarat" },
-      { name: "LIVE ROULETTE", cat: "Live Roulette" }
-    ];
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[ch]));
+    }
 
-    const PREF_ITEMS = [
-      "Deposit", "Withdraw", "My Bets", "Account Statement",
-      "P/L Statement", "My Transactions", "Turnover History", "Deposit Turnover",
-      "Stake Settings", "Change Password", "My Profile"
-    ];
+    function renderMatches(data) {
+      const container = document.getElementById("matchesList");
+      const statusEl = document.getElementById("syncStatus");
 
-    let activeSport = "All";
-    let activeCat = "Dragon Tiger";
+      const entries = data && typeof data === "object"
+        ? Object.entries(data).filter(([, m]) => m && m.status !== "settled")
+        : [];
 
-    function matchCardHTML(m, compact = false) {
-      const cells = m.odds.map((o, i) => {
-        const cls = i % 2 === 0 ? "odd-back" : "odd-lay";
-        const locked = o === "—";
-        return `<button class="odd-btn ${cls}" onclick="demoAction('${m.title}: ${o}')">${locked ? "🔒" : o}</button>`;
-      }).join("");
+      if (!entries.length) {
+        statusEl.textContent = "No Active Markets";
+        container.innerHTML = `<div class="empty-state">No live or upcoming markets found in RTDB.</div>`;
+        return;
+      }
 
-      return `
-        <div class="${compact ? "match-card" : "match-list-card"}">
-          <div class="match-top">
-            <div>
-              <div style="font-weight:800;">${m.title}</div>
-              <small style="color:var(--muted);">${m.time}</small>
+      statusEl.textContent = "Live Firebase Sync Active";
+
+      container.innerHTML = entries.map(([id, m]) => {
+        const title = escapeHtml(m.title || id);
+        const label = escapeHtml(m.label || (m.status || "LIVE").toUpperCase());
+        const teamAName = escapeHtml(m.teamA?.name || "Team A");
+        const teamBName = escapeHtml(m.teamB?.name || "Team B");
+        const backA = escapeHtml(m.teamA?.back ?? "-");
+        const layA = escapeHtml(m.teamA?.lay ?? "-");
+        const backB = escapeHtml(m.teamB?.back ?? "-");
+        const layB = escapeHtml(m.teamB?.lay ?? "-");
+        const sessionHtml = m.session
+          ? `<div class="session-bar">
+               <span>Session: ${escapeHtml(m.session.line ?? "-")}</span>
+               <span>No: ${escapeHtml(m.session.noOdds ?? "-")} / Yes: ${escapeHtml(m.session.yesOdds ?? "-")}</span>
+             </div>`
+          : "";
+
+        return `
+          <article class="match-card" data-match-id="${escapeHtml(id)}">
+            <div class="match-header">
+              <div class="match-title">${title}</div>
+              <div class="match-badge">${label}</div>
             </div>
-            ${m.live ? '<span class="live-pill">LIVE</span>' : ""}
-          </div>
-          <div class="odds-row">${cells}</div>
-        </div>
-      `;
+            <div class="odds-grid">
+              <div class="team-box">
+                <div class="team-name">${teamAName}</div>
+                <div class="odds-pair">
+                  <div class="odd back">BACK ${backA}</div>
+                  <div class="odd lay">LAY ${layA}</div>
+                </div>
+              </div>
+              <div class="team-box">
+                <div class="team-name">${teamBName}</div>
+                <div class="odds-pair">
+                  <div class="odd back">BACK ${backB}</div>
+                  <div class="odd lay">LAY ${layB}</div>
+                </div>
+              </div>
+            </div>
+            ${sessionHtml}
+          </article>
+        `;
+      }).join("");
     }
 
-    function renderMatches() {
-      document.getElementById("topMatches").innerHTML = MATCHES.slice(0, 2).map(m => matchCardHTML(m, true)).join("");
-      const filtered = activeSport === "All" ? MATCHES : MATCHES.filter(m => m.sport === activeSport);
-      document.getElementById("sportHeading").textContent = activeSport.toUpperCase();
-      document.getElementById("inplayList").innerHTML = filtered.map(m => matchCardHTML(m, false)).join("");
+    async function loadMarkets() {
+      const statusEl = document.getElementById("syncStatus");
+      try {
+        const res = await fetch(`${DB_URL}/markets.json?t=${Date.now()}`, {
+          cache: "no-store"
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        renderMatches(data);
+      } catch (err) {
+        console.error("Failed to load markets:", err);
+        statusEl.textContent = "Sync Error";
+        document.getElementById("matchesList").innerHTML =
+          `<div class="empty-state">Unable to load live markets right now.</div>`;
+      }
     }
 
-    function renderGames() {
-      const q = document.getElementById("gameSearch").value.trim().toLowerCase();
-      document.getElementById("casinoCats").innerHTML = CATS.map(c =>
-        `<button class="cat-tile ${c === activeCat ? "active" : ""}" onclick="activeCat='${c}';renderGames();">${c}</button>`
-      ).join("");
-
-      const list = GAMES.filter(g => (!q && g.cat === activeCat) || (q && g.name.toLowerCase().includes(q)));
-      document.getElementById("casinoGames").innerHTML = list.map(g =>
-        `<div class="game-card" onclick="demoAction('Launch ${g.name}')">${g.name}</div>`
-      ).join("");
-    }
-
-    function renderPrefMenu() {
-      document.getElementById("prefMenu").innerHTML = PREF_ITEMS.map(item =>
-        `<button class="menu-item" onclick="demoAction('${item}')">${item}</button>`
-      ).join("");
-    }
-
-    function demoAction(msg) {
-      alert(msg);
-    }
-
-    document.querySelectorAll(".nav-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.page;
-        document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-        document.getElementById(`page-${target}`).classList.add("active");
-        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
-      });
-    });
-
-    document.querySelectorAll("#sportChips .chip").forEach(chip => {
-      chip.addEventListener("click", () => {
-        activeSport = chip.dataset.sport;
-        document.querySelectorAll("#sportChips .chip").forEach(c => c.classList.toggle("active", c === chip));
-        renderMatches();
-      });
-    });
-
-    renderMatches();
-    renderGames();
-    renderPrefMenu();
+    loadMarkets();
+    setInterval(loadMarkets, 15000);
   </script>
 </body>
 </html>
