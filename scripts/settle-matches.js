@@ -1,59 +1,93 @@
-const admin = require("firebase-admin");
+const https = require("https");
 
-const rawKey = process.env.FIREBASE_SERVICE_ACCOUNT;
-const dbUrl = (
-  process.env.FIREBASE_DB_URL || "https://winaddapro-default-rtdb.firebaseio.com"
+const DB_URL = (
+  process.env.FIREBASE_DB_URL ||
+  "https://winaddapro-default-rtdb.firebaseio.com"
 ).replace(/\/+$/, "");
-const matchId = process.env.MATCH_ID;
-const winningSide = process.env.WINNING_SIDE;
 
-if (!rawKey) {
-  console.error("Missing FIREBASE_SERVICE_ACCOUNT secret");
-  process.exit(1);
+const DB_SECRET = (process.env.FIREBASE_DB_SECRET || "").trim();
+const MATCH_ID = (process.env.MATCH_ID || "m_1798231894060").trim();
+
+function rtdbUrl(path) {
+  const cleanPath = String(path || "")
+    .replace(/^\/+|\/+$/g, "")
+    .replace(/\.json$/i, "");
+  const authQuery = DB_SECRET ? `?auth=${encodeURIComponent(DB_SECRET)}` : "";
+  return `${DB_URL}/${cleanPath}.json${authQuery}`;
 }
 
-if (!matchId || !winningSide) {
-  console.error("Missing MATCH_ID or WINNING_SIDE");
-  process.exit(1);
+function rtdbRequest(path, method = "GET", payload = null) {
+  const url = new URL(rtdbUrl(path));
+  const body = payload === null ? null : JSON.stringify(payload);
+  const headers = { Accept: "application/json" };
+
+  if (body !== null) {
+    headers["Content-Type"] = "application/json";
+    headers["Content-Length"] = Buffer.byteLength(body);
+  }
+
+  return new Promise((resolve, reject) => {
+    const req = https.request(
+      {
+        hostname: url.hostname,
+        path: `${url.pathname}${url.search}`,
+        method,
+        headers,
+      },
+      (res) => {
+        let raw = "";
+        res.on("data", (chunk) => {
+          raw += chunk;
+        });
+        res.on("end", () => {
+          if (res.statusCode < 200 || res.statusCode >= 300) {
+            return reject(
+              new Error(`Firebase ${method} HTTP ${res.statusCode}: ${raw}`)
+            );
+          }
+          if (!raw) return resolve(null);
+          try {
+            resolve(JSON.parse(raw));
+          } catch (err) {
+            reject(new Error(`Invalid JSON from Firebase: ${err.message}`));
+          }
+        });
+      }
+    );
+
+    req.on("error", reject);
+    if (body !== null) req.write(body);
+    req.end();
+  });
 }
 
-admin.initializeApp({
-  credential: admin.credential.cert(JSON.parse(rawKey)),
-  databaseURL: dbUrl,
-});
-
-const db = admin.database();
-
-async function settleMatch(id, winner) {
-  const matchRef = db.ref(`markets/${id}`);
-  const snap = await matchRef.get();
-
-  if (!snap.exists()) {
-    console.log("Match not found:", id);
+async function main() {
+  const market = await rtdbRequest(`markets/${MATCH_ID}`, "GET");
+  if (!market) {
+    console.log(`Market ${MATCH_ID} not found — nothing to settle.`);
     return;
   }
 
-  const match = snap.val();
-  if (match.settlementStatus === "SETTLED") {
-    console.log("Already settled:", id);
+  if (market.status === "settled") {
+    console.log(`Market ${MATCH_ID} already settled.`);
     return;
   }
 
-  await matchRef.update({
-    status: "SETTLING",
-    lockedAt: Date.now(),
+  const entries = (await rtdbRequest(`entries/${MATCH_ID}`, "GET")) || {};
+  const entryIds = Object.keys(entries);
+  console.log(`Found ${entryIds.length} entries for ${MATCH_ID}.`);
+
+  await rtdbRequest(`markets/${MATCH_ID}`, "PATCH", {
+    status: "settled",
+    settledAt: new Date().toISOString(),
   });
 
-  const entriesSnap = await db.ref(`entries/${id}`).get();
-  const entries = entriesSnap.val() || {};
+  console.log(`Marked ${MATCH_ID} as settled.`);
+}
 
-  for (const [entryId, entry] of Object.entries(entries)) {
-    if (entry.settled) continue;
-
-    const payout = entry.side === winner ? Number(entry.potentialPayout || 0) : 0;
-
-    await db.ref(`ledger/${entry.userId}/tx_${id}_${entryId}`).set({
-      type: payout > 0 ? "WIN_CREDIT" : "LOSS_SETTLED",
-      matchId: id,
-      entryId,
-      amount:
+main()
+  .then(() => process.exit(0))
+  .catch((err) => {
+    console.error("Settlement failed:", err.message || err);
+    process.exit(1);
+  });
